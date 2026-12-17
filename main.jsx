@@ -330,18 +330,30 @@ function Viewer({car,build,modelUrl,onModelUrl}) {
 }
 
 function App(){
-  const [cars,setCars]=useState(()=>JSON.parse(localStorage.getItem('garageCars')||'null')||seedCars);
+  const readStorage=(key,fallback)=>{
+    try {
+      const value=JSON.parse(localStorage.getItem(key));
+      return value ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+
+  const storedCars=readStorage('garageCars',seedCars);
+  const [cars,setCars]=useState(
+    Array.isArray(storedCars)&&storedCars.length ? storedCars : seedCars
+  );
   const [selected,setSelected]=useState('ganado');
-  const [builds,setBuilds]=useState(()=>JSON.parse(localStorage.getItem('garageBuilds')||'{"ganado":{"paint":"#c82936","secondary":"#101216","finish":"Gloss","wrap":"None","mods":{}}}'));
+  const [builds,setBuilds]=useState(()=>readStorage('garageBuilds',{}));
   const [tab,setTab]=useState('Performance');
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('All');
-  const [saved,setSaved]=useState(()=>JSON.parse(localStorage.getItem('garageSaved')||'[]'));
+  const [saved,setSaved]=useState(()=>readStorage('garageSaved',[]));
   const [compareIds,setCompareIds]=useState([]);
   const [modelUrl,setModelUrl]=useState(null);
   const [page,setPage]=useState('garage');
 
-  const car=cars.find(c=>c.id===selected)||cars[0];
+  const car=cars.find(c=>c.id===selected)||cars[0]||seedCars[0];
   const build=builds[selected]||initialBuild;
 
   useEffect(()=>localStorage.setItem('garageCars',JSON.stringify(cars)),[cars]);
